@@ -1,0 +1,1 @@
+[Repository](https://github.com/masonr/yet-another-bench-script) · [Issues](https://github.com/masonr/yet-another-bench-script/issues) · [Binary releases](https://github.com/masonr/yet-another-bench-script/releases) · [Usage stats](https://stats.yabs.sh/) · `curl -sL yabs.sh | bash` · Licensed under the WTFPL
