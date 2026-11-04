@@ -12,6 +12,8 @@ Three rules before any number:
 
 > All ranges on this page are *orientation* figures gathered from published device specifications, Geekbench's own CPU charts, and several years of community-posted YABS results. They are not thresholds, and hardware moves on. Where a figure comes from a specific source it is attributed.
 
+> **Want this applied to your own result automatically?** Paste it into the assessment tool at **https://stats.yabs.sh/assess**. It encodes the checks on this page (storage-class fingerprint, cache and QoS signatures, nearest-server port check, Geekbench landmarks and scaling, context caveats) and links each finding back to the relevant section. It runs entirely in your browser; nothing is uploaded.
+
 ## Table of contents
 
 - [Start with the system information block](#start-with-the-system-information-block)

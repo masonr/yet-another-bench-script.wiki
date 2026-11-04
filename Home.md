@@ -68,7 +68,7 @@ Each stage can be skipped with a flag (`-f` disk, `-i` network, `-g` Geekbench, 
 ### Background
 - [History](History) — from a private iperf script in September 2019 to 2.7 million runs
 - [Design Principles](Design-Principles) — the opinions baked into the script
-- [Ecosystem and Community](Ecosystem-and-Community) — forums, result databases, public iperf servers, stats.yabs.sh, articles
+- [Ecosystem and Community](Ecosystem-and-Community) — forums, result databases, public iperf servers, stats.yabs.sh, the result assessment tool, articles
 - [Comparison with Other Bench Scripts](Comparison-with-Other-Bench-Scripts) — bench.sh, nench and friends
 
 ## Three things to remember
@@ -82,5 +82,6 @@ Each stage can be skipped with a flag (`-f` disk, `-i` network, `-g` Geekbench, 
 - Repository: https://github.com/masonr/yet-another-bench-script
 - Issues: https://github.com/masonr/yet-another-bench-script/issues
 - Usage statistics: https://stats.yabs.sh/
+- Result assessment tool: https://stats.yabs.sh/assess
 - Binary releases: https://github.com/masonr/yet-another-bench-script/releases
 - License: [WTFPL](https://github.com/masonr/yet-another-bench-script/blob/master/LICENSE)

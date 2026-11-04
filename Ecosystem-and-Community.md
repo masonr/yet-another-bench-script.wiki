@@ -46,6 +46,10 @@ Running thousands of 10-second, 8-stream tests a day against someone else's serv
 
 As of 31 October 2026 the dashboard reports about 2.7 million runs since 4 July 2025, roughly 90,000 in the last 30 days and 19,000 in the last 7 days, with daily country breakdowns. For scale: in June 2020 the first day over 200 runs was celebrated on LowEndSpirit.
 
+## Result assessment tool
+
+**stats.yabs.sh/assess** (added November 2026, same repository) is the companion to [Interpreting Results](Interpreting-Results): paste a YABS result (plain text or `-j` JSON) and it applies that page's checks — storage-class fingerprint, cache and QoS plateau signatures, nearest-server port check, Geekbench landmarks and multi/single scaling, and context caveats such as fresh VMs, containers and the ZFS warning — reporting each finding with a link back to the wiki section it came from. Optionally tell it the storage type and port speed you were sold and it judges against those. In keeping with the script's "report, don't judge" principle, verdicts are phrased as "consistent with…" rather than grades, and every result carries the one-run-is-one-sample caveat. It is static JavaScript served by GitHub Pages: nothing is uploaded and the Network Information block (IP, ISP, location) is ignored.
+
 ## Third-party guides and articles
 
 These are useful additional data points, written independently of the project. None is authoritative about how YABS works — the code is — but several are good at interpretation:
