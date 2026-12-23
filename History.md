@@ -186,6 +186,8 @@ The implementation (shared in [issue #39](https://github.com/masonr/yet-another-
 - **29 July** — Geekbench 7 support (`-7`), six days after Primate Labs released it; Geekbench 6 stays the default.
 - **September** — the binary pipeline was rebuilt: musl cross-toolchains mirrored on a `toolchains` release (musl.cc blocks GitHub Actions' IP ranges), VirusTotal scans polled to completion, and the binaries removed from the repository in favour of `fio-X.Y` / `iperf3-X.Y` GitHub Releases that the script discovers at runtime.
 - **October** — a `tar` check (#99), a fix for btrfs subvolumes and bind mounts being double-counted in the disk total (#130), and **experimental RISC-V support** (#97, requested in October 2024), including riscv64 static binaries and Geekbench's RISC-V preview builds.
+- **December** — a supply-chain and cleanup batch. Downloaded fio/iperf3 binaries are now verified against their release SHA-256 manifests before execution, with fail-closed dd/iperf fallbacks (#137/#139); the build workflows pin actions, the Holy Build Box image, toolchains, libaio, and upstream source by hash or digest, restrict write permission to the release job, and publish only the exact binaries VirusTotal scanned clean. VirusTotal polling was extended to ten minutes. In the same batch, SIGTERM and dropped SSH sessions now trigger the cleanup trap, the disk free-space checks gained a safety margin (3 GiB x86 / 768 MiB ARM/RISC-V), and the README finally documented `-p` (#136/#138/#140).
+- **December** — the iperf server list changed: Webafrica Cape Town filled the long-empty African slot and WOM Chile Antofagasta replaced Edgoo São Paulo, taking the default list to eight endpoints. The same triage closed the Alwyzon Vienna and Advin Kansas City PRs (#125/#115), a duplicate NYC endpoint offer (#134), and the proposed gbits CLI integration (#135), clarifying the real policy: conservative, evidence-based changes for coverage, reliability, or capacity rather than growth for its own sake.
 
 ## YABS by the numbers
 
@@ -197,9 +199,9 @@ The implementation (shared in [issue #39](https://github.com/masonr/yet-another-
 | Runs since 4 July 2025 | 2,705,514 (as of 31 Oct 2026) | stats.yabs.sh |
 | Runs in the last 30 days | ~90,000 | stats.yabs.sh |
 | GitHub stars / forks | ~6,500 / ~560 | GitHub (Oct 2026) |
-| Lines in `yabs.sh` | 1,221 | v2026-10-31 |
+| Lines in `yabs.sh` | 1,274 | v2026-12-22 |
 | Supported architectures | x64, x86, aarch64, arm, riscv64 | `yabs.sh` |
-| Public iperf3 servers | 7 (both IPv4 and IPv6) | `yabs.sh` |
+| Public iperf3 servers | 8 (all support both IPv4 and IPv6) | `yabs.sh` |
 | Geekbench versions | 4, 5, 6 (default), 7 | `yabs.sh` |
 
 ## People
@@ -241,6 +243,7 @@ timeline
     2026 : Jul KiB/KB fix, stats.yabs.sh, Geekbench 7
          : Sep binaries move to GitHub Releases, musl cross builds
          : Oct RISC-V (experimental)
+         : Dec runtime binary verification, Africa/South America iperf refresh
 ```
 
 ## Sources
@@ -253,7 +256,7 @@ Primary sources used for this page:
 - LowEndSpirit thread (Jan 2020, the fio design discussion): https://www.lowendspirit.com/discussion/466/
 - LowEndSpirit "Post some YABS bench here" (Feb 2020–): https://www.lowendspirit.com/discussion/592/
 - LowEndSpirit "YABS website" (JSON/database origins): https://www.lowendspirit.com/discussion/2713/
-- Issue #1 (fio), #3 (`--disable-native`), #9 (uploads), #11 (OOM), #13 (ZFS), #39 (yabs.sh redirect), #71 (CentOS 7), #108 (ipinfo), #120 (KiB/KB)
+- Issue #1 (fio), #3 (`--disable-native`), #9 (uploads), #11 (OOM), #13 (ZFS), #39 (yabs.sh redirect), #71 (CentOS 7), #108 (ipinfo), #117 (RAM-speed test), #120 (KiB/KB), #134/#135 (network offers), #136–#140 (cleanup, checksums, and README fixes), PRs #115/#125 (server proposals)
 - stats.yabs.sh and https://github.com/masonr/yabs-stats
 - LowEndBox, "How To Use YABS To Check Your New VPS Or Dedicated Server" (June 2022): https://lowendbox.com/blog/how-to-use-yabs-to-check-your-new-vps-or-dedicated-server/
 

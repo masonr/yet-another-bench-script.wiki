@@ -36,9 +36,9 @@ Independent aggregators also scrape forum posts (for example HostTopPicks' bench
 
 ## Public iperf3 servers
 
-The network test depends entirely on servers donated by hosting companies and network operators. The current list (Clouvider London and Los Angeles, Eranium Amsterdam, Uztelecom Tashkent, Leaseweb Singapore and New York, Edgoo São Paulo) is maintained in `yabs.sh` and documented on [Tests: Network (iperf3)](Tests-Network-iperf3), along with the history of servers that came and went (Bouygues, Online.net, Severius, Worldstream, wilhelm.tel, Biznet, Hostkey, Vultr, Velocity Online, Airstream, Hurricane Electric, Scaleway, Hybula, Telia, WebHorizon and others).
+The network test depends entirely on servers donated by hosting companies and network operators. The current list (Clouvider London and Los Angeles, Eranium Amsterdam, Uztelecom Tashkent, Webafrica Cape Town, Leaseweb Singapore and New York, WOM Chile Antofagasta) is maintained in `yabs.sh` and documented on [Tests: Network (iperf3)](Tests-Network-iperf3), along with the history of servers that came and went (Bouygues, Online.net, Severius, Worldstream, wilhelm.tel, Biznet, Hostkey, Vultr, Velocity Online, Airstream, Hurricane Electric, Scaleway, Hybula, Telia, WebHorizon, Edgoo and others).
 
-Running thousands of 10-second, 8-stream tests a day against someone else's server is a real cost, which is why the maintainer is reluctant to grow the list, prefers one-for-one swaps, and why `-r` exists. Providers who want to offer a server are welcome to open an issue; users who need a specific location can use `-p` without touching the shared list.
+Running thousands of 10-second, 8-stream tests a day against someone else's server is a real cost, which is why the maintainer changes the list conservatively — usually for a stability problem or a clear coverage/capacity improvement rather than a pure addition — and why `-r` exists. The December 2026 addition of Webafrica Cape Town filled the long-empty Africa slot, while several other offers were declined the same month. Providers who want to offer a server are welcome to open an issue; users who need a specific location can use `-p` without touching the shared list.
 
 ## Usage statistics
 

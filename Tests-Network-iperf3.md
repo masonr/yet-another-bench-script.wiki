@@ -14,10 +14,11 @@ Provider        | Location (Link)           | Send Speed      | Recv Speed      
 Clouvider       | London, UK (10G)          | 940 Mbits/sec   | 935 Mbits/sec   | 8.14 ms        
 Eranium         | Amsterdam, NL (100G)      | 938 Mbits/sec   | 942 Mbits/sec   | 11.2 ms        
 Uztelecom       | Tashkent, UZ (10G)        | busy            | 312 Mbits/sec   | 98.7 ms        
+Webafrica       | Cape Town, ZA (1G)        | 118 Mbits/sec   | 130 Mbits/sec   | 148 ms         
 Leaseweb        | Singapore, SG (10G)       | 255 Mbits/sec   | 289 Mbits/sec   | 182 ms         
 Clouvider       | Los Angeles, CA, US (10G) | 301 Mbits/sec   | 344 Mbits/sec   | 141 ms         
 Leaseweb        | NYC, NY, US (10G)         | 498 Mbits/sec   | 512 Mbits/sec   | 78.3 ms        
-Edgoo           | Sao Paulo, BR (1G)        | 118 Mbits/sec   | 130 Mbits/sec   | 196 ms         
+WOM Chile       | Antofagasta, CL (40G)     | 210 Mbits/sec   | 260 Mbits/sec   | 196 ms         
 ```
 
 - **Send Speed** = *your server* → the remote server (your "upload"). **Recv Speed** = remote → *your server* (your "download"). The direction is named from *your* server's perspective; the number itself is what iperf3 measured at the `receiver` end, which is the far end on a send test and your server on a `-R` receive test. (This trips people up regularly — the maintainer has explained it on LowEndTalk since October 2019.)
@@ -28,19 +29,20 @@ Why iperf3 and not something like speedtest.net? From the maintainer, Oct 2019: 
 
 ## The server list
 
-Stored in the `IPERF_LOCS` array, five fields per server: host, port range, provider name, location label (with advertised link), supported modes. Current list (yabs.sh v2026-10-31):
+Stored in the `IPERF_LOCS` array, five fields per server: host, port range, provider name, location label (with advertised link), supported modes. Current list (yabs.sh v2026-12-22):
 
 | Host | Ports | Provider | Location (link) | Modes |
 |---|---|---|---|---|
 | `lon.speedtest.clouvider.net` | 5200–5209 | Clouvider | London, UK (10G) | IPv4+IPv6 |
 | `iperf-ams-nl.eranium.net` | 5201–5210 | Eranium | Amsterdam, NL (100G) | IPv4+IPv6 |
 | `speedtest.uztelecom.uz` | 5200–5209 | Uztelecom | Tashkent, UZ (10G) | IPv4+IPv6 |
+| `speedtest-wa-cpt.as20011.net` | 5201–5210 | Webafrica | Cape Town, ZA (1G) | IPv4+IPv6 |
 | `speedtest.sin1.sg.leaseweb.net` | 5201–5210 | Leaseweb | Singapore, SG (10G) | IPv4+IPv6 |
 | `la.speedtest.clouvider.net` | 5200–5209 | Clouvider | Los Angeles, CA, US (10G) | IPv4+IPv6 |
 | `speedtest.nyc1.us.leaseweb.net` | 5201–5210 | Leaseweb | NYC, NY, US (10G) | IPv4+IPv6 |
-| `speedtest.sao1.edgoo.net` | 9204–9240 | Edgoo | Sao Paulo, BR (1G) | IPv4+IPv6 |
+| `sp11.wom.cl` | 5202–5210 | WOM Chile | Antofagasta, CL (40G) | IPv4+IPv6 |
 
-A commented-out Telia Helsinki entry and an `# AFR placeholder` comment remain in the array for future fill-ins.
+The December 2026 refresh filled the long-standing Africa gap with Webafrica Cape Town and replaced Edgoo São Paulo with WOM Chile Antofagasta; the commented-out Telia Helsinki entry and `# AFR placeholder` comment were removed in the same commit.
 
 With `-r` the list shrinks to three: Clouvider London, Leaseweb Singapore, Leaseweb NYC. (Both the README and the code comment above the `-r` array still name older servers — the array itself is authoritative.)
 
@@ -52,7 +54,7 @@ A common use for `-p` is testing against your *own* iperf3 server — run `iperf
 curl -sL yabs.sh | bash -s -- -p "myserver.example.net:5201-5201:Mine:Home Lab (1G):IPv4"
 ```
 
-This removes the shared-server variable entirely: no `busy`, no other users' traffic — the cleanest possible read on your own uplink to a known endpoint. Note the `9204-9240` Edgoo range vs the usual `520x` ranges — port range is per-server config, which is why each list entry carries its own.
+This removes the shared-server variable entirely: no `busy`, no other users' traffic — the cleanest possible read on your own uplink to a known endpoint. Note that even the current public servers do not all use the same range — `sp11.wom.cl` starts at 5202 while others start at 5200 or 5201 — because port range is per-server config, which is why each list entry carries its own.
 
 ## How a test runs
 
@@ -134,15 +136,15 @@ Each tested server receives ~10 s of line-rate traffic in each direction, per IP
 
 - Per direction: `10 s × link rate`. On a 1 Gbps port: `10 s × 1 Gbit/s = 10 Gbit ≈ 1.25 GB`.
 - Per server per stack (send + recv): ≈ `2 × 1.25 GB = 2.5 GB` on a 1 Gbps port.
-- Full run: `2.5 GB × 7 servers × 2 stacks (IPv4 + IPv6) ≈ 35 GB` — the practical ceiling on a 1 Gbps port.
-- On faster ports it scales linearly: a 10 Gbps port can theoretically pull ~125 GB in the same pattern (`10 s × 10 Gbit/s = 12.5 GB/direction`), though far-end capacity usually intervenes.
+- Full run: `2.5 GB × 8 servers × 2 stacks (IPv4 + IPv6) ≈ 40 GB` — the practical ceiling on a 1 Gbps port.
+- On faster ports it scales linearly: the 32 server/direction/stack combinations (8 servers × 2 directions × 2 stacks) at 12.5 GB each on a 10 Gbps port give a theoretical ~400 GB ceiling, though far-end capacity almost always intervenes.
 - Retries add more traffic; slow or "busy" servers reduce it.
 
-Observed real-world usage matches the model: ~20–24 GB per full run was reported on LowEndSpirit in Feb 2020. On metered plans use `-r` (cuts locations 7→3, roughly 57% less iperf traffic — same arithmetic, `2.5 GB × 3 servers × 2 stacks ≈ 15 GB` ceiling on 1G) or `-i` (no network tests).
+Observed real-world usage is generally below the ceiling (~20–24 GB per full run was reported on LowEndSpirit in Feb 2020, when the list was shaped differently). On metered plans use `-r` (cuts locations 8→3, roughly 62.5% less iperf traffic — same arithmetic, `2.5 GB × 3 servers × 2 stacks ≈ 15 GB` ceiling on 1G) or `-i` (no network tests).
 
 ### Time budget, worst case
 
-Each server costs ~20 s when healthy (10 s send + 1 s pause + 10 s recv) and up to ~90 s when every attempt times out (`3 × 15 s` per direction plus sleeps). A full network section is typically 2–5 minutes; a pathological one (all servers unreachable, full timeout paths on both stacks) can stretch past 15.
+Each server costs ~20 s when healthy (10 s send + 1 s pause + 10 s recv) and up to ~90 s when every attempt times out (`3 × 15 s` per direction plus sleeps). A full network section is typically 3–6 minutes; a pathological one (all servers unreachable, full timeout paths on both stacks) can stretch past 20.
 
 ## Where the latency column comes from
 
@@ -150,7 +152,7 @@ Separately from iperf itself, each row ends with a `ping -4|-6 -c1 <host>` — o
 
 ## Firewalls and `busy`
 
-Outbound TCP to the iperf port ranges (5200–5210, 9204–9240) must be allowed. A host firewall (e.g. ufw with a restrictive outbound policy) can make *every* location fail — reported as early as Oct 2019. Corporate egress filters and NAT VPSes behind shared IPv4 produce the same symptom. If all rows say `busy`, test one server manually:
+Outbound TCP to the iperf port ranges must be allowed. All current default servers fit inside TCP 5200–5210 (each uses a subset), while `-p` servers can use whatever range you specify. A host firewall (e.g. ufw with a restrictive outbound policy) can make *every* location fail — reported as early as Oct 2019. Corporate egress filters and NAT VPSes behind shared IPv4 produce the same symptom. If all rows say `busy`, test one server manually:
 
 ```bash
 iperf3 -c lon.speedtest.clouvider.net -p 5201 -P 8
@@ -172,17 +174,23 @@ Between the send and receive phases there's a fixed `sleep 1` — a courtesy pau
 
 ## Server list history and policy
 
-The list is **donated infrastructure** — providers volunteer bandwidth and slots. The maintainer's standing policy: changes should be **1:1 swaps** that improve geographic/provider diversity, port-range depth, or link capacity; the list should not just grow (bandwidth costs money).
+The list is **donated infrastructure** — providers volunteer bandwidth and slots. The maintainer is deliberately conservative about changing it: every default endpoint adds runtime and bandwidth use to every YABS run, so a proposal needs a clear stability, coverage, capacity, or port-range reason. The policy is not a literal never-grow rule — filling a missing continent can justify an eighth endpoint — but pure additions are usually declined, and users who need one specific endpoint are pointed to `-p`.
 
 Eras of the list:
 
 - **2019–2020:** Bouygues (`bouygues.iperf.fr`, the very first server in Oct 2019 — the day-one script tested only that one server), then Online.net, Severius, Worldstream, wilhelm.tel, Biznet, Hostkey, Vultr, Velocity, Airstream, and Hurricane Electric as coverage broadened. When `-r` was introduced (Feb 2020), its reduced trio was Online.net France, WorldStream NL, and Hurricane Electric US — all long since swapped out.
 - **2021–2023:** the Clouvider / Scaleway / Hybula / Uztelecom era — Clouvider London & NYC (Feb 2021), WebHorizon Singapore (Oct 2021), Hybula 40G NL (2022), Scaleway Paris, Uztelecom Tashkent for Central Asia coverage, plus steady churn as servers came and went and ping/latency column ([#43](https://github.com/masonr/yet-another-bench-script/issues/43)) and standardised location naming ([#48](https://github.com/masonr/yet-another-bench-script/issues/48)) landed in Nov 2022.
-- **Current:** Clouvider (London, LA), Eranium Amsterdam, Uztelecom Tashkent, Leaseweb (Singapore, NYC), Edgoo Sao Paulo.
+- **December 2026:** Webafrica Cape Town became the first African endpoint in the default list, and WOM Chile Antofagasta (40G) replaced Edgoo São Paulo as the South American endpoint. **Current:** Clouvider (London, LA), Eranium Amsterdam, Uztelecom Tashkent, Webafrica Cape Town, Leaseweb (Singapore, NYC), WOM Chile Antofagasta.
 
-Parked candidate swaps are tracked in PRs [#125](https://github.com/masonr/yet-another-bench-script/pull/125) (Alwyzon Vienna, 100G) and [#115](https://github.com/masonr/yet-another-bench-script/pull/115) (Advin Kansas City, 40G), held as inputs to a future assessment rather than merged.
+The December 2026 triage of older proposals shows how the bar is applied:
 
-If you operate a public iperf3 server and want it in the list, the bar is essentially: it replaces a weaker existing entry on geography/provider diversity, port-range depth, or link capacity — not "one more server".
+- PR [#125](https://github.com/masonr/yet-another-bench-script/pull/125) (Alwyzon Vienna, 100G) was closed unmerged: the endpoint looked well maintained, but the list is already Europe-heavy and an extra endpoint costs everyone time and bandwidth. It remains a plausible candidate if an EU endpoint develops reliability/capacity problems or high-bandwidth coverage is reconsidered more broadly.
+- PR [#115](https://github.com/masonr/yet-another-bench-script/pull/115) (Advin Kansas City, 40G) was closed unmerged because the proposed hostname no longer resolved and had no independent public uptime/track record. The *idea* of a stable central-US endpoint was still viewed favourably; a documented, monitored endpoint could be proposed again.
+- Issue [#134](https://github.com/masonr/yet-another-bench-script/issues/134), an offered alternate NYC endpoint, was declined because the list already has NYC coverage and the offer showed no capacity, port-range, or IPv6 advantage. It remains usable through `-p`.
+
+Alternative network testers are held to a related supply-chain bar. In December 2026 the offer to integrate the `gbits` CLI ([#135](https://github.com/masonr/yet-another-bench-script/issues/135)) was declined: its prebuilt self-updating/control-plane binary, lack of published checksums, and lack of a stable machine-readable output format were judged too large a philosophical and supply-chain shift. iperf3 remains the fit because it is open source, widely understood, scriptable, and user-replaceable through `-p`.
+
+If you operate a public iperf3 server and want it in the default list, show that it is stable, intentionally public, and meaningfully improves geographic/provider diversity, link capacity, or port-range depth — usually as a replacement for a weaker existing entry rather than "one more server".
 
 ## What this test does NOT measure
 

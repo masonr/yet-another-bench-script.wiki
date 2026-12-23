@@ -84,9 +84,9 @@ Terms are grouped by topic. Each entry is 1–3 sentences; deeper explanations l
 
 **libcheck** — Holy Build Box's verification tool: fails a build if the produced binary links any non-whitelisted shared library. The guarantee that "static" stayed static.
 
-**SHA-256 checksums** — `fio-checksums.sha256` / `iperf3-checksums.sha256` release assets; verify a downloaded binary with `sha256sum -c`.
+**SHA-256 checksums** — `fio-checksums.sha256` / `iperf3-checksums.sha256` release assets. YABS downloads the matching manifest and verifies a downloaded binary before executing it; for a manual audit, use `sha256sum -c`.
 
-**VirusTotal gate** — the CI step that scans every built binary and blocks the release if any engine reports malicious or suspicious. See [GitHub Actions Automation](GitHub-Actions-Automation).
+**VirusTotal gate** — the CI step that scans every built binary and blocks the release if any engine reports malicious or suspicious, if scanning/uploading fails, or if VirusTotal's analysed-file hash differs from the local build. See [GitHub Actions Automation](GitHub-Actions-Automation).
 
 **Geekbench claim URL** — the second `browser.geekbench.com` URL printed by `geekbench --upload`; visiting it attaches the result to a Geekbench account. YABS appends it to `./geekbench_claim.url`.
 
@@ -96,7 +96,7 @@ Terms are grouped by topic. Each entry is 1–3 sentences; deeper explanations l
 
 **Release asset** — a file attached to a GitHub Release (the `fio_x64`/`iperf3_x64` binaries live as assets on `fio-*`/`iperf3-*` tags), as opposed to a file committed to the repo.
 
-**Releases Atom feed** — GitHub's `releases.atom` endpoint; YABS greps it at startup to discover the newest `fio-X.Y`/`iperf3-X.Y` tags without calling the API.
+**Releases Atom feed** — GitHub's `releases.atom` endpoint; YABS greps it at startup to discover the newest strictly validated `fio-X.Y[.Z]`/`iperf3-X.Y[.Z]` tags without calling the API.
 
 **Cross toolchain** — a compiler that runs on one architecture (here x86_64) but emits binaries for another (aarch64, riscv64...). The builds use musl.cc `<triplet>-cross` toolchains.
 

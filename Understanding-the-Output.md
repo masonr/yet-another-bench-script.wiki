@@ -11,11 +11,11 @@ The sample below is a composite of a real 2025 budget-KVM result and a run of th
 ```
 # ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## #
 #              Yet-Another-Bench-Script              #
-#                     v2026-10-31                    #
+#                     v2026-12-22                    #
 # https://github.com/masonr/yet-another-bench-script #
 # ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## #
 
-Thu Feb 13 07:01:48 AM EST 2025
+Tue Dec 22 07:01:48 PM EST 2026
 
 Basic System Information:
 ---------------------------------
@@ -61,10 +61,11 @@ Provider        | Location (Link)           | Send Speed      | Recv Speed      
 Clouvider       | London, UK (10G)          | 1.95 Gbits/sec  | 1.43 Gbits/sec  | 10.7 ms
 Eranium         | Amsterdam, NL (100G)      | 2.04 Gbits/sec  | 1.81 Gbits/sec  | 3.52 ms
 Uztelecom       | Tashkent, UZ (10G)        | 646 Mbits/sec   | 984 Mbits/sec   | 91.9 ms
+Webafrica       | Cape Town, ZA (1G)        | 383 Mbits/sec   | 304 Mbits/sec   | 148 ms
 Leaseweb        | Singapore, SG (10G)       | 316 Mbits/sec   | 1.05 Gbits/sec  | 177 ms
 Clouvider       | Los Angeles, CA, US (10G) | 399 Mbits/sec   | 495 Mbits/sec   | 142 ms
 Leaseweb        | NYC, NY, US (10G)         | 620 Mbits/sec   | 1.35 Gbits/sec  | 77.9 ms
-Edgoo           | Sao Paulo, BR (1G)        | busy            | 304 Mbits/sec   | 213 ms
+WOM Chile       | Antofagasta, CL (40G)     | busy            | 455 Mbits/sec   | 213 ms
 
 Geekbench 6 Benchmark Test:
 ---------------------------------
@@ -82,8 +83,8 @@ YABS completed in 9 min 12 sec
 ### Banner and date
 
 ```
-#                     v2026-10-31                    #
-Thu Feb 13 07:01:48 AM EST 2025
+#                     v2026-12-22                    #
+Tue Dec 22 07:01:48 PM EST 2026
 ```
 
 - The version is a date (`vYYYY-MM-DD`) — the day the script was last changed. When comparing results, the banner tells you which era of the script (and therefore which defaults and iperf servers) produced them.
@@ -136,7 +137,7 @@ Total      | 90.95 MB/s   (22.7k) | 925.48 MB/s  (14.4k)
 - **Read / Write / Total.** Read-side and write-side figures from the same 30-second run, and their sum. Because the mix is 50/50, Read and Write are nearly identical by design.
 - **Units.** Throughput is in decimal MB/s or GB/s (1 MB = 1,000,000 bytes), converted from fio's KiB/s. IOPS are abbreviated with `k` for thousands (`11.3k` = 11,300 operations per second; `833` is just 833).
 - **If this block is titled `dd Sequential Disk Speed Tests`** instead, fio could not be downloaded or failed to run, and YABS fell back to three `dd` passes. Those are sequential, single-threaded numbers (and the read side is cache-inflated) — not comparable to fio results.
-- **Warnings that may precede it:** `Less than 2GB of space available. Skipping disk test...`, or the ZFS free-space warning (which means the numbers that follow are unreliable).
+- **Warnings that may precede it:** `Less than 3GB of space available. Skipping disk test...` (`768MB` on ARM/RISC-V), or the ZFS free-space warning (which means the numbers that follow are unreliable).
 
 How the test works: [Tests: Disk (fio)](Tests-Disk-fio). What the numbers mean: [Interpreting Results § Disk](Interpreting-Results#disk-reading-the-fio-table).
 
@@ -145,7 +146,7 @@ How the test works: [Tests: Disk (fio)](Tests-Disk-fio). What the numbers mean: 
 ```
 Provider        | Location (Link)           | Send Speed      | Recv Speed      | Ping
 Clouvider       | London, UK (10G)          | 1.95 Gbits/sec  | 1.43 Gbits/sec  | 10.7 ms
-Edgoo           | Sao Paulo, BR (1G)        | busy            | 304 Mbits/sec   | 213 ms
+WOM Chile       | Antofagasta, CL (40G)     | busy            | 455 Mbits/sec   | 213 ms
 ```
 
 - **One table per protocol.** The IPv4 table appears if the server has IPv4; an IPv6 table follows if it has IPv6. The sample server has no IPv6, so there is only one.
@@ -187,7 +188,7 @@ If you passed `-j`, the JSON document is printed after this line; `-w` writes it
 
 ## What is left on disk after a run
 
-- Nothing from the tests themselves: the temporary directory (`./<timestamp>/`) holding the fio test file, the downloaded binaries and the Geekbench extraction is deleted at the end (and on Ctrl+C).
+- Nothing from the tests themselves: the temporary directory (`./<timestamp>/`) holding the fio test file, the downloaded binaries and the Geekbench extraction is deleted at the end, and also on a trapped Ctrl+C, SIGTERM, or SIGHUP. An untrappable `kill -9`, power loss, or a very early failure can still leave it behind.
 - `geekbench_claim.url` (appended to on every Geekbench run) in the current directory.
 - Any file you requested with `-w`.
 

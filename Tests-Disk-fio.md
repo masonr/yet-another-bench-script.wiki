@@ -142,7 +142,7 @@ The test file (`$YABS_PATH/disk/test.fio`) is created by the setup pass, written
 
 Before fio runs, YABS checks:
 
-1. **Free space.** `df -k .` on the current directory: `< 2097152 KiB` (2 GiB) on x86/x64 or `< 524288 KiB` (512 MiB) on ARM/RISC-V → prints `Less than 2GB of space available. Skipping disk test...` (or `512MB` variant).
+1. **Free space.** `df -k .` on the current directory: `< 3145728 KiB` (3 GiB) on x86/x64 or `< 786432 KiB` (768 MiB) on ARM/RISC-V → prints `Less than 3GB of space available. Skipping disk test...` (or `768MB` variant). The test files themselves remain 2 GiB and 512 MiB; since December 2026 the thresholds include a safety margin so fio cannot consume the filesystem's last free bytes while running.
 2. **ZFS inflation.** If `/sys/module/zfs/parameters/spa_asize_inflation` exists, YABS multiplies its value (24 by default) by the 2 GB test size and warns when the current dataset has less than `spa_asize_inflation × 2 GB` free:
 
    > `Warning! You are running YABS on a ZFS Filesystem and your disk space is too low for the fio test. Your test results will be inaccurate. You need at least <N> GB free in order to complete this test accurately.`
@@ -152,8 +152,8 @@ Before fio runs, YABS checks:
 ```mermaid
 flowchart TD
     A[Disk test?] -->|"-f / -d flag"| Z1[skipped]
-    A --> B{"df -k . free ≥ test size?"}
-    B -->|no| Z2["print 'Less than 2GB/512MB...' and skip"]
+    A --> B{"df -k . free ≥ 3 GiB / 768 MiB?"}
+    B -->|no| Z2["print 'Less than 3GB/768MB...' and skip"]
     B -->|yes| C{"ZFS loaded AND free &lt; spa_asize_inflation × 2G?"}
     C -->|yes| C1[print ZFS low-space warning, continue anyway]
     C -->|no| D
@@ -161,11 +161,14 @@ flowchart TD
     D -->|"local fio, unless -b"| F[use local fio]
     D -->|else| E[download fio_$ARCH from GitHub release]
     E -->|download empty/failed| E1["'Fio binary download failed' -> dd fallback"]
+    E -->|downloaded| V{"sha256 matches same-release<br/>fio-checksums.sha256?"}
+    V -->|no/missing/unverifiable| V1["delete binary;<br/>'verification failed' -> dd fallback"]
+    V -->|yes| G
     F --> G[setup pass + 4 block-size runs]
-    E -->|ok| G
     G -->|no output / killed| G1["'fio disk speed tests failed' -> dd fallback"]
     G -->|ok| H[print fio table + JSON]
     E1 --> I[dd sequential test x3]
+    V1 --> I
     G1 --> I
     I --> J[print dd table]
 ```
@@ -179,7 +182,7 @@ flowchart TD
 
 ## The dd fallback
 
-If the fio binary can't be downloaded (`Fio binary download failed. Running dd test as fallback....`) or fio runs but produces nothing (`fio disk speed tests failed. Run manually to determine cause.\nRunning dd test as fallback...`), YABS runs the original 2019-era dd test instead:
+If the fio binary can't be downloaded (`Fio binary download failed. Running dd test as fallback....`), fails its SHA-256 verification (`Fio binary verification failed (<reason>). Running dd test as fallback....`), or fio runs but produces nothing (`fio disk speed tests failed. Run manually to determine cause.\nRunning dd test as fallback...`), YABS runs the original 2019-era dd test instead:
 
 - **Write ×3:** `dd if=/dev/zero of=$DISK_PATH/$DATE.test bs=64k count=16k oflag=direct` — a 1 GiB direct-I/O sequential write.
 - **Read ×3:** `dd if=$DISK_PATH/$DATE.test of=/dev/null bs=8k` — buffered sequential read, **with no direct flag**, so the page cache inflates it.

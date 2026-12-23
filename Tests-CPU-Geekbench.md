@@ -29,7 +29,7 @@ The `Full Test` link opens the complete public result — per-workload scores, f
 
 ## Versions, downloads, and platform support
 
-Geekbench is downloaded as a tarball from `cdn.geekbench.com` and unpacked into the run directory. Pinned versions and URLs (yabs.sh v2026-10-31):
+Geekbench is downloaded as a tarball from `cdn.geekbench.com` and unpacked into the run directory. Pinned versions and URLs (yabs.sh v2026-12-22):
 
 | Version | Pin | x86_64 tarball | ARM tarball | RISC-V tarball |
 |---|---|---|---|---|

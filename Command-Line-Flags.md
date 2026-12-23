@@ -17,7 +17,7 @@ Parsed by `getopts 'bfdignhr45796jw:s:p:'` — letters with `:` take an argument
 | `-g` | Skip all Geekbench tests. | |
 | `-n` | Skip the Network Information lookup (ip6.me + ip-api.com) — the ISP/ASN/location section. | Does **not** skip the iperf tests; only the geolocation printout. |
 | `-h` | Print usage, detected arch/flags/binaries/connectivity/JSON options, then exit. A dry run — no tests execute. | |
-| `-r` | Reduced network test: only 3 iperf locations instead of 7. | Uses Clouvider London, Leaseweb Singapore, Leaseweb NYC. Lessens bandwidth use. (The README's server names for `-r` are stale — trust this list, it matches the code.) |
+| `-r` | Reduced network test: only 3 iperf locations instead of 8. | Uses Clouvider London, Leaseweb Singapore, Leaseweb NYC. Lessens bandwidth use. (The README's server names for `-r` are stale — trust this list, it matches the code.) |
 | `-4` | Run Geekbench 4 instead of Geekbench 6. | |
 | `-5` | Run Geekbench 5 instead of Geekbench 6. | |
 | `-7` | Run Geekbench 7 instead of Geekbench 6. | |
@@ -76,16 +76,16 @@ curl -sL yabs.sh | bash -s -- -p "iperf.example.net:5201-5210:MyHost:Frankfurt D
 
 **Known limitations:** no field may contain a colon (it is the delimiter), and **no field may contain a comma** — `London, UK (10G)` parses as two servers and both get rejected. Use e.g. `London UK (10G)` instead.
 
-## `-h` output (real, captured from `yabs.sh` v2026-10-31)
+## `-h` output (real, captured from `yabs.sh` v2026-12-22)
 
 ```text
 # ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## #
 #              Yet-Another-Bench-Script              #
-#                     v2026-10-31                    #
+#                     v2026-12-22                    #
 # https://github.com/masonr/yet-another-bench-script #
 # ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## #
 
-Sat Oct 31 02:13:22 EDT 2026
+Tue Dec 22 19:35:12 EST 2026
 
 Usage: ./yabs.sh [-flags]
        curl -sL yabs.sh | bash

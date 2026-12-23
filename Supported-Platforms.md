@@ -33,7 +33,7 @@ The `uname -m` matching is substring-globbed (`*x86_64*`, `*i?86*`, `*aarch*|*ar
 
 Historically tested across CentOS/RHEL/AlmaLinux, Debian, Ubuntu, Fedora, Alpine and openSUSE (and their container images), with many more reported working by users. Requirements are minimal: bash, `/proc`, `curl` or `wget`. Known quirks:
 
-- **Alpine / BusyBox:** works, and several code paths exist because of it — the disk-total calculation avoids `df -t/--total` (BusyBox df lacks them), `bc` is never used ([#79](https://github.com/masonr/yet-another-bench-script/issues/79)), `grep -P` is never used ([#59](https://github.com/masonr/yet-another-bench-script/issues/59)), and `lscpu` may be absent on ARM ([#84](https://github.com/masonr/yet-another-bench-script/issues/84)), which triggers fallbacks.
+- **Alpine / BusyBox:** works, and several code paths exist because of it — the disk-total calculation avoids `df -t/--total` (BusyBox df lacks them), `bc` is never used ([#79](https://github.com/masonr/yet-another-bench-script/issues/79)), `grep -P` is never used ([#59](https://github.com/masonr/yet-another-bench-script/issues/59)), and `lscpu` may be absent on ARM ([#84](https://github.com/masonr/yet-another-bench-script/issues/84)), which triggers fallbacks. One important remaining caveat: the precompiled-binary download uses GNU-wget-only `-t`/`-w` options, so on a stock curl-less BusyBox system the fio/iperf3 downloads fail and the run degrades to dd/no-iperf. Install `curl` or distro `fio`/`iperf3`; the SHA-256 checksum fetch itself is BusyBox-compatible.
 - **Minimal images** (e.g. `almalinux:9-minimal`, `opensuse/tumbleweed` container): may lack `tar` (Geekbench is skipped with a clear message), `awk` (script can't run — real installs have it), or `lscpu`/`systemd-detect-virt`/`ping` (degraded info fields).
 - **Locale-less environments:** missing the `C` locale only produces a warning — `locale 'C' not detected. Test outputs may not be parsed correctly.` — since output parsing assumes `.` decimals.
 - **What works everywhere:** the fio/iperf3 static binaries are musl-built, so glibc version is a non-issue for them (Alpine included). The fragile parts are the *tools* — `tar`, `lscpu`, `ping`, `systemd-detect-virt`, `awk` — which is why so many detection/fallback paths exist.
@@ -45,6 +45,7 @@ Historically tested across CentOS/RHEL/AlmaLinux, Debian, Ubuntu, Fedora, Alpine
 | `curl` AND `wget` | effectively nothing works — no downloads, no geolocation, no connectivity fallback |
 | `curl` but `wget` present (or vice versa) | nothing — code picks whichever exists |
 | `tar` | Geekbench skipped with a message (unless local `geekbenchN`) |
+| `sha256sum`, `shasum`, and `openssl` all missing | downloaded fio/iperf3 binaries fail closed: dd fallback / iperf skipped (local packages unaffected) |
 | `ping` | no latency column (`--`), weaker connectivity probes |
 | `lscpu` | degraded CPU detection on ARM/RISC-V; fine on x86 |
 | `systemd-detect-virt` | `VM Type` prints empty |
@@ -90,7 +91,7 @@ Real hardware for validation is genuinely scarce — the only mainstream cloud R
 - **≤ 1 GiB RAM:** GB5/6/7 likely fail — add swap or use `-4`.
 - **IPv6-only hosts:** Geekbench can't download (`cdn.geekbench.com` is IPv4-only) and the Network Information section is skipped (ip-api.com is IPv4-only). fio/iperf3 binaries come from GitHub (IPv6-capable), so those tests still run.
 - **NAT VPS / no public IP:** everything works except that geolocation shows the shared egress IP; iperf results may be limited by the NAT gateway.
-- **Outbound firewall / proxy environments:** everything is plain HTTP(S)+TCP — but the iperf port ranges (5200–5210, 9204–9240), github.com, cdn.geekbench.com, ip6.me, and ip-api.com all need egress; partial egress shows up as `busy` cells or missing sections rather than a hard error.
+- **Outbound firewall / proxy environments:** everything is plain HTTP(S)+TCP — but the current default iperf port range (TCP 5200–5210), github.com, cdn.geekbench.com, ip6.me, and ip-api.com all need egress; partial egress shows up as `busy` cells or missing sections rather than a hard error.
 
 ## See also
 

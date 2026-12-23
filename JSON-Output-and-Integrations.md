@@ -20,7 +20,7 @@ Top level (in emission order): `version`, `time`, `os`, `net`, `cpu`, `mem`, `ip
 
 | Key | Type | Units / format | Where it comes from |
 |---|---|---|---|
-| `version` | string | e.g. `"v2026-10-31"` | `YABS_VERSION` |
+| `version` | string | e.g. `"v2026-12-22"` | `YABS_VERSION` |
 | `time` | string | `YYYYMMDD-HHMMSS` local time | `date` at script start |
 | `os.arch` | string | `x64`, `x86`, `aarch64`, `arm`, `riscv64` | `uname -m` mapping |
 | `os.distro` | string | `PRETTY_NAME` | `/etc/os-release` |
@@ -51,14 +51,14 @@ Top level (in emission order): `version`, `time`, `os`, `net`, `cpu`, `mem`, `ip
 | `geekbench[].url` | string | `browser.geekbench.com` result URL | |
 | `runtime.start` / `end` / `elapsed` | number | epoch seconds | `date +%s` |
 
-## Example document (current schema, v2026-10-31)
+## Example document (current schema, v2026-12-22)
 
 Hand-constructed to match exactly what the code emits today — note `partition` (added November 2023), the current server list, and the GB6-only default:
 
 ```json
 {
-	"version": "v2026-10-31",
-	"time": "20261031-141522",
+	"version": "v2026-12-22",
+	"time": "20261222-141522",
 	"os": {
 		"arch": "x64",
 		"distro": "Debian GNU/Linux 12 (bookworm)",
@@ -106,24 +106,25 @@ Hand-constructed to match exactly what the code emits today — note `partition`
 		{"mode": "IPv4", "provider": "Clouvider", "loc": "London, UK (10G)", "send": "940 Mbits/sec", "recv": "935 Mbits/sec", "latency": "8.14 ms"},
 		{"mode": "IPv4", "provider": "Eranium", "loc": "Amsterdam, NL (100G)", "send": "938 Mbits/sec", "recv": "942 Mbits/sec", "latency": "11.2 ms"},
 		{"mode": "IPv4", "provider": "Uztelecom", "loc": "Tashkent, UZ (10G)", "send": "busy ", "recv": "312 Mbits/sec", "latency": "98.7 ms"},
+		{"mode": "IPv4", "provider": "Webafrica", "loc": "Cape Town, ZA (1G)", "send": "118 Mbits/sec", "recv": "130 Mbits/sec", "latency": "148 ms"},
 		{"mode": "IPv4", "provider": "Leaseweb", "loc": "Singapore, SG (10G)", "send": "255 Mbits/sec", "recv": "289 Mbits/sec", "latency": "182 ms"},
 		{"mode": "IPv4", "provider": "Clouvider", "loc": "Los Angeles, CA, US (10G)", "send": "301 Mbits/sec", "recv": "344 Mbits/sec", "latency": "141 ms"},
 		{"mode": "IPv4", "provider": "Leaseweb", "loc": "NYC, NY, US (10G)", "send": "498 Mbits/sec", "recv": "512 Mbits/sec", "latency": "78.3 ms"},
-		{"mode": "IPv4", "provider": "Edgoo", "loc": "Sao Paulo, BR (1G)", "send": "118 Mbits/sec", "recv": "130 Mbits/sec", "latency": "196 ms"},
+		{"mode": "IPv4", "provider": "WOM Chile", "loc": "Antofagasta, CL (40G)", "send": "210 Mbits/sec", "recv": "260 Mbits/sec", "latency": "196 ms"},
 		{"mode": "IPv6", "provider": "Clouvider", "loc": "London, UK (10G)", "send": "941 Mbits/sec", "recv": "938 Mbits/sec", "latency": "8.22 ms"}
 	],
 	"geekbench": [
 		{"version": 6, "single": 1420, "multi": 4410, "url": "https://browser.geekbench.com/v6/cpu/12345678"}
 	],
 	"runtime": {
-		"start": 1793441722,
-		"end": 1793442265,
+		"start": 1797948922,
+		"end": 1797949465,
 		"elapsed": 543
 	}
 }
 ```
 
-Notes on this example: on a dual-stack host, the `iperf` array really contains all 7 servers again under `"mode": "IPv6"` (every current server supports both) — only one is shown here for brevity. And the shipped `bin/example.json` documents schema `v2023-04-23` — it predates `partition` and shows older servers; the document above reflects the current code.
+Notes on this example: on a dual-stack host, the `iperf` array really contains all 8 servers again under `"mode": "IPv6"` (every current server supports both) — only one is shown here for brevity. And the shipped `bin/example.json` documents schema `v2023-04-23` — it predates `partition` and shows older servers; the document above reflects the current code.
 
 ## Unit and type gotchas
 

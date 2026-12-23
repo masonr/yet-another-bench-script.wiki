@@ -8,10 +8,9 @@ YABS is a single bash file maintained conservatively: minimal diffs, extreme por
 
 ```
 yet-another-bench-script/
-├── yabs.sh                      # the entire product — ~1200 lines of bash
+├── yabs.sh                      # the entire product — ~1270 lines of bash
 ├── README.md                    # user docs (has a few known stale bits)
 ├── LICENSE                      # WTFPL
-├── AGENTS.md                    # maintainer/agent notes — worth reading before editing
 ├── bin/
 │   ├── README.md                # binary build docs
 │   ├── compile.sh               # native (x86_64) build in Holy Build Box
@@ -33,7 +32,8 @@ A typical fix goes: reproduce (ideally in a named container) → edit `yabs.sh` 
 - **JSON is a public schema.** Third-party sites consume it — additive changes only, never rename keys or change value formats/units. See [JSON Output](JSON-Output-and-Integrations).
 - **Minimal, surgical diffs.** Match the file's conventions: tab indentation, lowercase comments that explain *why* (not what), no gratuitous reformatting or comment churn.
 - **No noise features for the majority audience.** E.g. printing disk model names was declined ([#106](https://github.com/masonr/yet-another-bench-script/issues/106)) as noise for most VPS users.
-- **iperf server changes are 1:1 swaps.** The list is donated bandwidth; additions must improve diversity/capacity as a swap, not grow the list. See [Tests: Network](Tests-Network-iperf3).
+- **iperf server changes are conservative.** The list is donated bandwidth; most useful proposals are one-for-one replacements, although a clear coverage hole can occasionally justify an addition (as Africa did in December 2026). Pure "one more good server" additions are usually declined. See [Tests: Network](Tests-Network-iperf3).
+- **Build inputs stay pinned.** Changing a workflow toolchain, libaio version, Holy Build Box image, or action version means deliberately updating the corresponding SHA-256/digest/commit pin in the same change. A hash mismatch is meant to stop the build, not to be bypassed.
 - **`YABS_VERSION` bumps are the maintainer's job** — done inside the same commit as the change; don't bump it in a PR.
 - **Commit messages:** short, lowercase, imperative, issue number in parens — e.g. `fix for disk size over-counting with btrfs subvolumes/bind mounts (#130)`, `add tar check and clearer error message for geekbench (#99)`.
 - The maintainer commits/pushes/tags/releases manually — don't expect contributors to do any of that.
@@ -104,7 +104,11 @@ Open an issue before a large change so the approach can be agreed first — seve
 
 ### Proposing an iperf server change
 
-The server list is donated bandwidth, so the rule is **1:1 swap only**: identify which existing entry your proposal replaces, and argue it on geographic/provider diversity, port-range depth, or link capacity. Pure additions get declined regardless of how good the server is — see the two parked PRs ([#125](https://github.com/masonr/yet-another-bench-script/pull/125), [#115](https://github.com/masonr/yet-another-bench-script/pull/115)) held for a future assessment.
+The server list is donated bandwidth, so start from the assumption that the answer to a pure addition is no. The strongest proposal is a one-for-one replacement that improves geographic/provider diversity, port-range depth, reliability, or link capacity. The December 2026 decisions are the best guide: Alwyzon Vienna ([#125](https://github.com/masonr/yet-another-bench-script/pull/125)) was closed because the list is already Europe-heavy despite looking well maintained; Advin Kansas City ([#115](https://github.com/masonr/yet-another-bench-script/pull/115)) was closed because the hostname no longer resolved and lacked an independent public track record, though the central-US idea itself remained attractive; and a duplicate NYC offer ([#134](https://github.com/masonr/yet-another-bench-script/issues/134)) was declined in favour of `-p`. In the same month Webafrica Cape Town *was* added because it filled the missing African continent, so the rule is "clear need", not a mechanical no-growth rule.
+
+Endpoint proposals should include evidence that the server is intentionally public and monitored: advertised capacity, port range, IPv4/IPv6 support, uptime/history or a listing in a public iperf3 directory, and a commitment to keep the endpoint stable. If the main benefit is for your own users or one provider path, use `-p` or publish instructions for your users instead.
+
+Relatedly, external network-test tools face the same supply-chain bar as the rest of YABS. The December 2026 `gbits` integration request ([#135](https://github.com/masonr/yet-another-bench-script/issues/135)) was declined because the prebuilt self-updating/control-plane binary lacked published checksums and a stable machine-readable output contract; "just download another binary and parse it" is not a trivial addition in this project.
 
 ### Filing a good bug report
 

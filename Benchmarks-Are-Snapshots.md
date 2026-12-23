@@ -16,7 +16,7 @@ The hypervisor also makes policy decisions: CPU scheduling fairness, I/O throttl
 
 ### The far end is shared too
 
-The network test depends on seven public iperf3 servers donated by hosting companies. They are used by thousands of YABS runs a day plus everyone else who knows about them. A `busy` result or a low figure for one location says, first of all, something about that server at that moment. Even the route between you and it changes: transit links congest in the evening, peering changes, and a 10-second TCP test is very sensitive to packet loss.
+The network test depends on eight public iperf3 servers donated by hosting companies. They are used by thousands of YABS runs a day plus everyone else who knows about them. A `busy` result or a low figure for one location says, first of all, something about that server at that moment. Even the route between you and it changes: transit links congest in the evening, peering changes, and a 10-second TCP test is very sensitive to packet loss.
 
 ### The machine itself is not in a steady state
 

@@ -31,7 +31,7 @@ flowchart LR
     B --> C[Basic System<br/>Information]
     C --> D[Network Information<br/>ip-api]
     D --> E[Disk: fio<br/>4k 64k 512k 1m<br/>mixed 50/50]
-    E --> F[Network: iperf3<br/>7 servers, 8 streams,<br/>send + recv, IPv4 + IPv6]
+    E --> F[Network: iperf3<br/>8 servers, 8 streams,<br/>send + recv, IPv4 + IPv6]
     F --> G[CPU: Geekbench<br/>single + multi core]
     G --> H[Clean up<br/>print runtime<br/>optional JSON]
 ```

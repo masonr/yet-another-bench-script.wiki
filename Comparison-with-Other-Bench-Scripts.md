@@ -12,7 +12,7 @@ YABS is one of several one-line Linux benchmark scripts. They overlap a lot — 
 | Run command | `curl -sL yabs.sh \| bash` | `wget -qO- bench.sh \| bash` | `curl -s wget.racing/nench.sh \| bash` | varies |
 | CPU test | **Geekbench** 4/5/6/7 (single + multi, public result URL) | none | timed SHA-256, bzip2 and AES (OpenSSL) passes over 500 MB from `/dev/zero` (single-thread, seconds) | none or simple loops |
 | Disk test | **fio**, random mixed 50/50 at 4k/64k/512k/1m, IOPS + MB/s, direct I/O; `dd` fallback | `dd` sequential write 1 GiB ×3 (`conv=fdatasync`) | `ioping` latency/seq read + `dd` sequential write 1 GiB (`conv=fdatasync`) | `dd` sequential write |
-| Network test | **iperf3**, 8 parallel streams, upload *and* download, 7 public servers, IPv4 + IPv6, ping | **Ookla speedtest CLI** to ~12 Speedtest.net nodes (download, upload, latency) | 9 × 100 MB `curl` downloads (Cachefly, Leaseweb, Softlayer, OVH, Online.net ...), IPv4 and IPv6, 10 s timeout | `wget` downloads from mirrors |
+| Network test | **iperf3**, 8 parallel streams, upload *and* download, 8 public servers, IPv4 + IPv6, ping | **Ookla speedtest CLI** to ~12 Speedtest.net nodes (download, upload, latency) | 9 × 100 MB `curl` downloads (Cachefly, Leaseweb, Softlayer, OVH, Online.net ...), IPv4 and IPv6, 10 s timeout | `wget` downloads from mirrors |
 | Needs installed tools | bash + coreutils + curl/wget (+ `tar` for Geekbench); downloads static fio/iperf3 | downloads Ookla `speedtest` binary | curl, gawk, coreutils, util-linux, procps; downloads static `ioping` | wget |
 | Root required | no | no | no | no |
 | Machine-readable output | JSON (`-j/-w/-s`) + several databases accept it | no | no | no |
@@ -31,6 +31,7 @@ Other tools people reach for, which are not one-liners but overlap in purpose:
 | **VPSBenchmarks "Private Trials"** | Multi-day endurance, web and database workloads, run by a third party | Paid / not something you run yourself in a minute |
 | **ioping / fio by hand** | Latency percentiles, long sustained runs, your own mix and block sizes | You have to know what you are doing; nothing to compare with |
 | **iperf3 to your own server** | Honest throughput between two endpoints you control | Needs a second machine |
+| **gbits CLI / multi-node testers** | Can aggregate several nodes to exercise 10G–100G ports beyond one iperf endpoint's ceiling | A December 2026 proposal to integrate gbits into YABS was declined over its prebuilt self-updating/control-plane distribution, missing published checksums, and lack of a stable machine-readable interface; use such tools separately rather than treating their numbers as YABS results |
 
 ## What this means for reading results
 

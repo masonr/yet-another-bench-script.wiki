@@ -141,10 +141,11 @@ Provider        | Location (Link)           | Send Speed      | Recv Speed      
 Clouvider       | London, UK (10G)          | 1.95 Gbits/sec  | 1.43 Gbits/sec  | 10.7 ms
 Eranium         | Amsterdam, NL (100G)      | 2.04 Gbits/sec  | 1.81 Gbits/sec  | 3.52 ms
 Uztelecom       | Tashkent, UZ (10G)        | 646 Mbits/sec   | 984 Mbits/sec   | 91.9 ms
+Webafrica       | Cape Town, ZA (1G)        | 383 Mbits/sec   | 304 Mbits/sec   | 148 ms
 Leaseweb        | Singapore, SG (10G)       | 316 Mbits/sec   | 1.05 Gbits/sec  | 177 ms
 Clouvider       | Los Angeles, CA, US (10G) | 399 Mbits/sec   | 495 Mbits/sec   | 142 ms
 Leaseweb        | NYC, NY, US (10G)         | 620 Mbits/sec   | 1.35 Gbits/sec  | 77.9 ms
-Edgoo           | Sao Paulo, BR (1G)        | 383 Mbits/sec   | 304 Mbits/sec   | 213 ms
+WOM Chile       | Antofagasta, CL (40G)     | 410 Mbits/sec   | 455 Mbits/sec   | 213 ms
 ```
 
 ### What the columns mean
@@ -180,7 +181,7 @@ A single TCP stream's throughput is bounded by window size ÷ round-trip time (t
 | < 20 ms (same region) | 85–95 % |
 | 20–80 ms (same continent / transatlantic) | 50–95 % |
 | 80–150 ms (intercontinental) | 25–70 % |
-| > 150 ms (antipodal, e.g. Europe ↔ Singapore/Brazil) | 15–50 % |
+| > 150 ms (antipodal, e.g. Europe ↔ Singapore/Chile) | 15–50 % |
 
 So: **judge your port by the nearest servers; judge your provider's routing/transit by the far ones**. A server in Germany doing 940 Mbit/s to Amsterdam and 300 Mbit/s to Singapore is healthy. A server in Germany doing 300 Mbit/s to Amsterdam is not.
 
@@ -193,7 +194,7 @@ So: **judge your port by the nearest servers; judge your provider's routing/tran
 | Both directions capped at a round number (e.g. 250 Mbit/s) | A shaped port |
 | One location much worse than its neighbours | Far-end congestion or bad peering to that network, not your server |
 | IPv6 much slower than IPv4 to the same server | Different (often tunnelled or less-peered) IPv6 path; or IPv6 MTU/fragmentation problems on the provider's side |
-| Everything `busy` | Your firewall is blocking outbound non-standard ports (5200–5210, 9204–9240), or the server has no working outbound connectivity, or you are on a NAT VPS with restricted ports |
+| Everything `busy` | Your firewall is blocking outbound non-standard ports (the current default servers use TCP 5200–5210), or the server has no working outbound connectivity, or you are on a NAT VPS with restricted ports |
 | Results fine at 03:00, poor at 21:00 | Shared uplink contention on the node or the provider's transit; see [Benchmarks Are Snapshots](Benchmarks-Are-Snapshots) |
 
 ## CPU: reading the Geekbench scores
