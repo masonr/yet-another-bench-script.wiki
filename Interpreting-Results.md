@@ -155,7 +155,7 @@ WOM Chile       | Antofagasta, CL (40G)     | 410 Mbits/sec   | 455 Mbits/sec   
 - Each value is TCP goodput over 8 parallel streams for about 10 seconds, as measured at the receiving end. Mbits/sec and Gbits/sec are *bits*: divide by 8 for MB/s (1 Gbit/s ≈ 125 MB/s).
 - **Ping** — a single ICMP echo (`ping -c1`). One sample; good enough to place the server on the map, not a latency benchmark.
 - **(Link)** — the remote server's advertised port. A "(1G)" remote can never show you more than ~940 Mbit/s however fast your own port is.
-- **busy** — the remote gave no usable result after three attempts (no free slot, connection refused, or 0.00 bit/s). It says nothing about your server. Public iperf servers are shared and often saturated. See [Tests: Network (iperf3)](Tests-Network-iperf3).
+- **busy** — the remote gave no usable result after three attempts (no free slot, connection failure, timeout, or 0.00 bit/s). It says nothing about your server. Public iperf servers are shared and often saturated. See [Tests: Network (iperf3)](Tests-Network-iperf3).
 
 ### Practical ceilings by port speed
 

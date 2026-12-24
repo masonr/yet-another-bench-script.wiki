@@ -61,18 +61,18 @@ If `./geekbench.license` exists in the directory you run from, YABS runs `geekbe
 Format (five colon-separated fields per server, servers separated by commas):
 
 ```
--p "host:port_range:name:location:network_modes[,host:port_range:name:location:network_modes,...]"
+-p "host:port_or_range:name:location:network_modes[,host:port_or_range:name:location:network_modes,...]"
 ```
 
 Worked example:
 
 ```bash
-curl -sL yabs.sh | bash -s -- -p "iperf.example.net:5201-5210:MyHost:Frankfurt DE (1G):IPv4|IPv6,speedtest.example.org:5200-5209:Other:Paris FR (10G):IPv4"
+curl -sL yabs.sh | bash -s -- -p "iperf.example.net:5201:MyHost:Frankfurt DE (1G):IPv4|IPv6,speedtest.example.org:5200-5209:Other:Paris FR (10G):IPv4"
 ```
 
-- `port_range` is `low-high`; YABS picks a random port in the range for each attempt.
+- `port_or_range` is a single port or `low-high`; YABS picks a random port in the range for each attempt.
 - `network_modes` controls which passes the server appears in: `IPv4`, `IPv6`, or `IPv4|IPv6`.
-- An entry that does not split into exactly 5 colon-separated fields is skipped with `Invalid server format: <entry> (expected format: host:port_range:name:location:network_modes)`.
+- An entry that does not split into exactly 5 colon-separated fields is skipped with `Invalid server format: <entry> (expected format: host:port_or_range:name:location:network_modes)`.
 
 **Known limitations:** no field may contain a colon (it is the delimiter), and **no field may contain a comma** — `London, UK (10G)` parses as two servers and both get rejected. Use e.g. `London UK (10G)` instead.
 
@@ -112,9 +112,9 @@ Flags:
        -j : print jsonified YABS results at conclusion of test
        -w <filename> : write jsonified YABS results to disk using file name provided
        -s <url> : send jsonified YABS results to URL
-       -p <servers> : specify custom iperf servers (format: host:port_range:name:location:network_modes)
+       -p <servers> : specify custom iperf servers (format: host:port_or_range:name:location:network_modes)
                       multiple servers separated by commas
-                      example: -p "example.com:5201-5210:MyServer:New York (10G):IPv4|IPv6"
+                      example: -p "example.com:5201:MyServer:New York (10G):IPv4|IPv6"
 
 Detected Arch: x64
 

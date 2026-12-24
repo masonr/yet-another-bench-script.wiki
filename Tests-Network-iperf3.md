@@ -29,7 +29,7 @@ Why iperf3 and not something like speedtest.net? From the maintainer, Oct 2019: 
 
 ## The server list
 
-Stored in the `IPERF_LOCS` array, five fields per server: host, port range, provider name, location label (with advertised link), supported modes. Current list (yabs.sh v2026-12-22):
+Stored in the `IPERF_LOCS` array, five fields per server: host, port or port range, provider name, location label (with advertised link), supported modes. Current list (yabs.sh v2026-12-22):
 
 | Host | Ports | Provider | Location (link) | Modes |
 |---|---|---|---|---|
@@ -46,15 +46,15 @@ The December 2026 refresh filled the long-standing Africa gap with Webafrica Cap
 
 With `-r` the list shrinks to three: Clouvider London, Leaseweb Singapore, Leaseweb NYC. (Both the README and the code comment above the `-r` array still name older servers — the array itself is authoritative.)
 
-With `-p "host:port_range:name:location:modes[,...]"` the default list is replaced entirely. See [Command-Line Flags](Command-Line-Flags) for the exact syntax and the comma/colon pitfalls.
+With `-p "host:port_or_range:name:location:modes[,...]"` the default list is replaced entirely. See [Command-Line Flags](Command-Line-Flags) for the exact syntax and the comma/colon pitfalls.
 
 A common use for `-p` is testing against your *own* iperf3 server — run `iperf3 -s` (optionally `-p 5201`) on a second host, then:
 
 ```bash
-curl -sL yabs.sh | bash -s -- -p "myserver.example.net:5201-5201:Mine:Home Lab (1G):IPv4"
+curl -sL yabs.sh | bash -s -- -p "myserver.example.net:5201:Mine:Home Lab (1G):IPv4"
 ```
 
-This removes the shared-server variable entirely: no `busy`, no other users' traffic — the cleanest possible read on your own uplink to a known endpoint. Note that even the current public servers do not all use the same range — `sp11.wom.cl` starts at 5202 while others start at 5200 or 5201 — because port range is per-server config, which is why each list entry carries its own.
+This removes the shared-server variable entirely: no `busy`, no other users' traffic — the cleanest possible read on your own uplink to a known endpoint. Note that even the current public servers do not all use the same range — `sp11.wom.cl` starts at 5202 while others start at 5200 or 5201 — because the port set is per-server config, which is why each list entry carries its own range (custom servers may use one port).
 
 ## How a test runs
 
@@ -86,11 +86,9 @@ flowchart TD
     C --> D{result contains 'receiver'<br/>and no 'error'?}
     D -->|"yes, speed > 0.00"| E[accept speed]
     D -->|"0.00 or blank"| C
-    D -->|"'unable to connect'"| F[give up immediately]
-    D -->|other error| C2[sleep 2s, retry]
+    D -->|"'unable to connect' or other error"| C2[sleep 2s, retry]
     C2 --> C
     E --> G[sleep 1s]
-    F --> G
     C -->|3 attempts done| G
     G --> H["recv test: same but with -R"]
     H --> I["latency: ping -c1 -> 'xx.x ms' or '--'"]
@@ -107,7 +105,7 @@ Connecting to host lon.speedtest.clouvider.net, port 5201
 [SUM]   0.00-10.04  sec  1.10 GBytes   940 Mbits/sec  receiver
 ```
 
-YABS greps for `receiver` (present only when the test completed), then takes field `$6` (`940`) and `$7` (`Mbits/sec`) from the `[SUM] ... receiver` line — the combined throughput of all 8 streams measured at the receiving end. `error`, `unable to connect`, a blank result, or `0.00` each trigger the retry/give-up logic.
+YABS greps for `receiver` (present only when the test completed), then takes field `$6` (`940`) and `$7` (`Mbits/sec`) from the `[SUM] ... receiver` line — the combined throughput of all 8 streams measured at the receiving end. `error`, `unable to connect`, a blank result, or `0.00` each trigger the retry logic.
 
 Key details from the code:
 
@@ -115,9 +113,9 @@ Key details from the code:
 - **Duration** is iperf3's default: **10 seconds** per run.
 - **`-P 8`** — 8 parallel TCP streams, so the number reflects aggregate multi-connection throughput, not a single flow's ceiling.
 - **15 s `timeout`** wraps each attempt; an unresponsive server doesn't stall the run.
-- **Success criteria:** output must contain `receiver` and not `error`; the parsed speed must be non-blank and not `0.00`. `unable to connect` aborts that direction's retries immediately; other errors retry after a 2 s sleep.
-- **`busy`** is printed when a direction ends with a blank/`0.00` result after its attempts — meaning the public server had no free test slot or refused. It says nothing about your own capacity. (Public iperf3 daemons accept one test at a time; when someone else is mid-test, yours gets refused.)
-- **Success requires the literal word `receiver` and no `error` in the output**, and the `[SUM] ... receiver` line's numeric field is what gets reported — exactly as printed, unit included (`Mbits/sec` / `Gbits/sec`). The same strings land in the JSON `send`/`recv` fields.
+- **Success criteria:** output must contain `receiver` and not `error`; the parsed speed must be non-blank and not `0.00`. Errors, including `unable to connect`, retry after a 2 s sleep.
+- **`busy`** is printed when a direction ends with a blank/`0.00` result after its attempts — meaning the public server had no free test slot, timed out, could not be reached, or gave another unusable result. It says nothing about your own capacity. (Public iperf3 daemons accept one test at a time; when someone else is mid-test, yours gets refused.)
+- **Success requires the literal word `receiver` and no `error` in the output**, and the `[SUM] ... receiver` line's numeric field is what gets reported — exactly as printed, unit included (`Mbits/sec` / `Gbits/sec`). Speeds and `busy` land in the JSON `send`/`recv` fields.
 - The whole IPv4 table runs first if IPv4 connectivity was detected, then a second full table for IPv6 — servers advertising only one mode simply don't appear in the other table.
 
 ### What "good" looks like
@@ -152,7 +150,7 @@ Separately from iperf itself, each row ends with a `ping -4|-6 -c1 <host>` — o
 
 ## Firewalls and `busy`
 
-Outbound TCP to the iperf port ranges must be allowed. All current default servers fit inside TCP 5200–5210 (each uses a subset), while `-p` servers can use whatever range you specify. A host firewall (e.g. ufw with a restrictive outbound policy) can make *every* location fail — reported as early as Oct 2019. Corporate egress filters and NAT VPSes behind shared IPv4 produce the same symptom. If all rows say `busy`, test one server manually:
+Outbound TCP to the iperf port ranges must be allowed. All current default servers fit inside TCP 5200–5210 (each uses a subset), while `-p` servers can use whatever port or range you specify. A host firewall (e.g. ufw with a restrictive outbound policy) can make *every* location fail — reported as early as Oct 2019. Corporate egress filters and NAT VPSes behind shared IPv4 produce the same symptom. If all rows say `busy`, test one server manually:
 
 ```bash
 iperf3 -c lon.speedtest.clouvider.net -p 5201 -P 8
@@ -166,8 +164,7 @@ Exactly what the code does with each attempt outcome:
 |---|---|
 | output has `receiver`, speed parses to non-`0.00` | accept, move on |
 | output has `receiver` but speed blank or `0.00` | retry (up to 3 total) |
-| output contains `unable to connect` | **give up immediately** — server refusing, no point retrying |
-| other error output | sleep 2 s, retry (up to 3 total) |
+| error output, including `unable to connect` | sleep 2 s, retry (up to 3 total) |
 | no output at all / timeout kill | counts as error path → retry after 2 s |
 
 Between the send and receive phases there's a fixed `sleep 1` — a courtesy pause so the server can free its test slot.

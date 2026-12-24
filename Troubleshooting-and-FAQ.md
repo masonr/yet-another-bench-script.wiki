@@ -61,11 +61,11 @@ Strings are quoted exactly as `yabs.sh` prints them.
 | Message | Meaning | What to do |
 |---|---|---|
 | `Performing <mode> iperf3 send test to <host> (Attempt #N of 3)...` / `... recv test from <host> ...` | Progress lines; up to 3 attempts per direction. | Normal — "Attempt #2/3" just means the first slot/speed was refused or blank. |
-| `busy` (in a result cell) | That direction produced no usable result after its attempts: the public server had no free slot, refused, or returned 0.00. | It's about the far end, not your server. Re-run later or use `-p` with your own iperf3 server. If *every* cell is busy, suspect your outbound firewall (the current defaults use TCP ports 5200–5210). |
+| `busy` (in a result cell) | That direction produced no usable result after its attempts: the public server had no free slot, timed out, could not be reached, or returned 0.00. | It's about the far end or the path, not your server. Re-run later, check outbound filtering if every cell fails, or use `-p` with your own iperf3 server. |
 | `--` (Ping column) | No `ping` binary, or the single echo failed/was filtered. | Install `ping` (iputils) or accept `--`; ICMP filtering doesn't affect the throughput numbers. |
 | `iperf3 binary download failed. Skipping iperf network tests...` | `iperf3_$ARCH` couldn't be fetched. On a curl-less BusyBox system, unsupported `wget -t/-w` flags are a known cause. | Install `iperf3` or `curl` locally (`iperf3` itself is preferred when present), or check connectivity. |
 | `iperf3 binary verification failed (<reason>). Skipping iperf network tests...` | The downloaded binary did not pass the same-release SHA-256 check, so it was deleted before execution. The `<reason>` strings mirror the fio ones (`iperf3-checksums.sha256` / `iperf3_<arch>`). | Usually re-run later or install distro `iperf3`. If no hash tool is present, install `sha256sum`/`openssl`. A persistent checksum mismatch should be reported rather than bypassed. |
-| `Invalid server format: <entry> (expected format: host:port_range:name:location:network_modes)` | A `-p` entry didn't split into exactly 5 colon-separated fields — most often a comma inside the location (`London, UK`) splitting it into two entries. | Remove commas and colons from fields; see [Command-Line Flags](Command-Line-Flags). |
+| `Invalid server format: <entry> (expected format: host:port_or_range:name:location:network_modes)` | A `-p` entry didn't split into exactly 5 colon-separated fields — most often a comma inside the location (`London, UK`) splitting it into two entries. | Remove commas and colons from fields; see [Command-Line Flags](Command-Line-Flags). |
 
 ### Geekbench
 
@@ -96,7 +96,7 @@ When there's no explicit message, match the symptom:
 
 | Symptom | Most likely cause | Check |
 |---|---|---|
-| Every iperf cell says `busy`, both tables | Outbound firewall blocking TCP 5200–5210, or captive NAT | `iperf3 -c lon.speedtest.clouvider.net -p 5201` by hand; try `-p` with a known-good server |
+| Every iperf cell says `busy`, both tables | Outbound firewall blocking TCP 5200–5210, captive NAT, or dead endpoints | `iperf3 -c lon.speedtest.clouvider.net -p 5201` by hand; try `-p` with a known-good server |
 | No disk section at all | `-f`/`-d` passed, < free space, or write-permission exit earlier | `-h` output; `df -k .` |
 | `dd Sequential` table instead of fio | fio download/verification failed, or fio produced no output | connectivity to github.com; scroll up for the exact reason; run fio manually |
 | No iperf section at all | `-i` passed, or `iperf3 binary download/verification failed` | `-h` local binary check; scroll up for the exact reason |
@@ -114,7 +114,7 @@ When there's no explicit message, match the symptom:
 
 **Why are the fio Read and Write numbers nearly identical?** By construction — `--rwmixread=50` issues equal reads and writes in one mixed run, and both are reported. An asymmetry is the interesting case (caches, throttling); see [Interpreting Results](Interpreting-Results).
 
-**Why does an iperf location say `busy`?** The public server had no free test slot or refused — these are donated, shared resources. It says nothing about your server.
+**Why does an iperf location say `busy`?** The public server had no usable result after three attempts — including busy slots, timeouts, and connection failures. It says nothing about your server.
 
 **Why does `CPU cores` show such a low MHz?** On x86 it's the instantaneous clock of one core at script start; idle servers sit at their lowest p-state (e.g. 800 MHz). It's not throttling evidence — see [System Information](System-Information).
 
@@ -151,7 +151,7 @@ When there's no explicit message, match the symptom:
 - **On 32-bit x86 a Geekbench 5/6/7 attempt prints no message at all** — the "Re-run with -4" guard is unreachable (see the table) and the generic failure message is skipped for `x86`. The result is an empty Geekbench section. Use `-4`.
 - **IPv6-only hosts get no Network Information section and no Geekbench** — ip-api.com and cdn.geekbench.com are both IPv4-only; the script notes the latter explicitly.
 - **Stock BusyBox `wget` cannot download the precompiled binaries** — the binary download uses GNU-wget-only `-t`/`-w` options, so a curl-less stock Alpine/BusyBox system takes the dd fallback and skips iperf. This pre-existing limitation was documented while SHA-256 verification was added in December 2026; install `curl` (or distro `fio`/`iperf3`) to avoid it.
-- **README drift:** the README says "busy after 5 tries" (code: 3), names stale servers for `-r`, and its example output is from 2023. The code is authoritative.
+- **README drift:** the README names stale servers for `-r`, and its example output is from 2023. The code is authoritative.
 
 ## If it's still broken
 
